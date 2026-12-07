@@ -23,14 +23,14 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - id: v
         run: |
           v="$(tr -d '[:space:]' < VERSION)"
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "invalid VERSION: $v"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo test --workspace
 
   tag:
@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Create tags and a GitHub release (skipped if the tag exists)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,11 +64,11 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: 10
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
@@ -104,7 +104,7 @@ jobs:
     needs: [verify, tag]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: "1.22"
       - env:
@@ -124,8 +124,8 @@ jobs:
       contents: read
       id-token: write # PyPI trusted publishing (configure it for this repository and the `pypi` environment)
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: ./scripts/set-version.sh "${{ needs.verify.outputs.version }}"
@@ -139,7 +139,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
       - run: ./scripts/set-version.sh "${{ needs.verify.outputs.version }}"
       - name: Publish comatype to crates.io
@@ -157,12 +157,12 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@v6.4.1
         with:
           gradle-version: current
       - name: Publish net.sheeplab.comatype:comatype and comatype-ktx to Maven Central
@@ -189,8 +189,8 @@ jobs:
       contents: read
       id-token: write # RubyGems trusted publishing (this repository and workflow are registered as a trusted publisher)
     steps:
-      - uses: actions/checkout@v7
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: ruby/setup-ruby@v1.348.0
         with:
           ruby-version: "3.3"
       - run: ./scripts/set-version.sh "${{ needs.verify.outputs.version }}"
@@ -221,8 +221,8 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: "8.0.x"
       - run: ./scripts/set-version.sh "${{ needs.verify.outputs.version }}"
@@ -257,7 +257,7 @@ jobs:
           - { target: x86_64-pc-windows-msvc, os: windows-latest, vscode: win32-x64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -272,7 +272,7 @@ jobs:
       - name: Package
         shell: bash
         run: ./scripts/package-cli.sh ${{ matrix.target }} ${{ matrix.vscode }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: cli-${{ matrix.target }}
           path: dist/*
@@ -288,7 +288,7 @@ jobs:
       V: ${{ needs.verify.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: cli-*
           path: artifacts
@@ -316,16 +316,16 @@ jobs:
       V: ${{ needs.verify.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: 10
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile --filter comatype
       - run: ./scripts/set-version.sh "$V"
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: cli-*
           path: artifacts
