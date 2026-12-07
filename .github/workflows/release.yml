@@ -220,25 +220,43 @@ jobs:
   nuget:
     needs: verify
     runs-on: ubuntu-latest
+    # Trusted Publishing: NuGet/login exchanges the GitHub OIDC token for a short-lived API key (no secret to store).
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: "8.0.x"
       - run: ./scripts/set-version.sh "${{ needs.verify.outputs.version }}"
-      - name: Publish Comatype to NuGet
+      - name: Check whether to publish
+        id: check
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_USER: ${{ vars.NUGET_USER }}
           V: ${{ needs.verify.outputs.version }}
         run: |
           if curl -sf "https://api.nuget.org/v3-flatcontainer/comatype/index.json" | jq -e --arg v "$V" '.versions | index($v)' >/dev/null; then
             echo "Comatype $V is already published"
-            exit 0
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$NUGET_USER" ]; then
+            echo "::warning::The variable NUGET_USER is not set, so Comatype $V is not published to NuGet"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::warning::NUGET_API_KEY is not set, so Comatype $V is not published to NuGet"
-            exit 0
-          fi
+      - name: Log in to NuGet (Trusted Publishing)
+        if: steps.check.outputs.publish == 'true'
+        id: login
+        uses: NuGet/login@v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish Comatype to NuGet
+        if: steps.check.outputs.publish == 'true'
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          V: ${{ needs.verify.outputs.version }}
+        run: |
           dotnet pack packages/csharp/Comatype.csproj -c Release -o nupkg
           dotnet nuget push "nupkg/Comatype.$V.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 

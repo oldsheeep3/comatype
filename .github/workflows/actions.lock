@@ -29,6 +29,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'dtolnay/rust-toolchain@stable'
         - 'gradle/actions@v6.4.1'
+        - 'nuget/login@v1.2.0'
         - 'pnpm/action-setup@v6.1.1'
         - 'pypa/gh-action-pypi-publish@release/v1'
         - 'ruby/setup-ruby@v1.348.0'
@@ -97,6 +98,11 @@ dependencies:
         commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
         owner_id: 124156
         repo_id: 743626948
+    'nuget/login@v1.2.0':
+        ref: 'v1.2.0'
+        commit: 'sha1-8d196754b4036150537f80ac539e15c2f1028841'
+        owner_id: 968310
+        repo_id: 1037624552
     'pnpm/action-setup@v6.1.1':
         ref: 'v6.1.1'
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
